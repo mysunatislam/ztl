@@ -1,0 +1,13 @@
+export interface Claim { id: string; name: string; where: string; open: string; do: string; see: string }
+export const CLAIMS: Claim[] = [
+  { id: 'F1', name: 'Coverage and need check', where: '/app/new', open: '/app/new', do: 'choose PA-107 and click "Check coverage", then do the same for PA-101', see: '"Not active: ended 31 Dec 2026" and a stop, then "Active" and "Authorization needed: 5 criteria".' },
+  { id: 'F2', name: 'Chart validation', where: '/app/cases/PA-101', open: '/app/cases/PA-101', do: 'click "Read the chart"', see: '"5 of 5 met"; each criterion shows its chart line and confidence, and clicking it highlights the line.' },
+  { id: 'F3', name: 'Gap finder', where: '/app/cases/PA-102', open: '/app/cases/PA-102', do: 'click "Read the chart"', see: '"4 of 5 met", "Therapy: 32 days found, 42 needed, 10 short", Send locked, and a question drafted for the doctor.' },
+  { id: 'F4', name: 'Safe reading of "denies"', where: '/app/cases/PA-103', open: '/app/cases/PA-103', do: 'click "Read the chart"', see: 'saddle numbness listed as "Absent", "0 warning signs", and Urgent stays locked until a doctor attests.' },
+  { id: 'F5', name: 'Denial risk', where: '/app/cases/PA-102', open: '/app/cases/PA-102', do: 'click "Check denial risk", then "What if this is fixed?"', see: '"High risk" with the top reason "Therapy 10 days short", then "Low risk".' },
+  { id: 'F6', name: 'Cited letter', where: '/app/letters', open: '/app/letters', do: 'choose PA-101, click "Create letter", then "Add unsupported sentence"', see: 'every clinical sentence ends with its chart line, such as [L3]; the added one turns red with "No source in chart" and Approve locks.' },
+  { id: 'F7', name: 'Sign and send gate', where: '/app/cases/PA-101', open: '/app/cases/PA-101', do: 'click "Sign as doctor (demo)", then "Send (simulated)"', see: 'status "Sent (simulated)", due Tue 12 Jan 2027, a FHIR packet to view and copy, and a new row at /audit.' },
+  { id: 'F8', name: 'Late answer escalation', where: '/app/escalations', open: '/app/escalations', do: 'open PA-108 and click "Escalate"', see: '"1 day overdue", "Step 2 of 4", and a message to the plan citing R-MCD with only the needed details, marked "Not sent" until "Approve" is clicked.' },
+  { id: 'F9', name: 'Denial to appeal', where: '/app/appeals', open: '/app/appeals', do: 'open PA-104 and click "Build appeal"', see: 'the denial reason beside chart line L4 (98 days), "Appeal by Wed 10 Mar 2027" and a cited draft.' },
+  { id: 'F10', name: 'Rule change with human approval', where: '/admin/rules', open: '/admin/rules', do: 'click "Approve 24-hour drug scenario"', see: 'PA-105 moves from Thu 7 Jan 16:30 to Tue 5 Jan 16:30, marked "Scenario", with a new entry at /audit.' },
+]
