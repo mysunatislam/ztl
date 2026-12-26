@@ -1,0 +1,66 @@
+# Builds the site and publishes it to https://mysunatislam.github.io/ztl/ on every push to main.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install and build (only if this is a Node project)
+        run: |
+          if [ -f package.json ]; then
+            if [ -f package-lock.json ]; then npm ci; else npm install; fi
+            npm run build --if-present
+          fi
+
+      - name: Find the built site
+        id: site
+        run: |
+          for d in dist build out; do
+            if [ -f "$d/index.html" ]; then echo "dir=$d" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
+          echo "dir=." >> "$GITHUB_OUTPUT"
+
+      - name: Serve deep links for single-page app routes
+        run: |
+          d="${{ steps.site.outputs.dir }}"
+          [ -f "$d/index.html" ] || exit 0
+          [ -f "$d/404.html" ] || cp "$d/index.html" "$d/404.html"
+          for r in app demo-user demo-admin prompt docs presentation pitchdeck architecture data security admin audit; do
+            if [ ! -e "$d/$r" ]; then mkdir -p "$d/$r" && cp "$d/index.html" "$d/$r/index.html"; fi
+          done
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ steps.site.outputs.dir }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
